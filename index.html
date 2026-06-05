@@ -825,7 +825,7 @@ function closeLetterhead() {
 }
 
 async function downloadLetterhead() {
-  var content = document.getElementById('lh-content').value.trim();
+     var content = document.getElementById('lh-content').value.trim();
   var refNo = document.getElementById('lh-refno').value.trim();
   var date = document.getElementById('lh-date').value.trim() || new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
   if(!content) { alert('Please add some content first.'); return; }
@@ -834,68 +834,40 @@ async function downloadLetterhead() {
   var status = document.getElementById('lh-status');
   btn.disabled = true;
   btn.innerHTML = '<i class="ti ti-loader"></i>Generating...';
-  status.textContent = 'Building your letterhead document...';
 
   try {
-    // Sanitize content - remove control characters that break XML
     function sanitize(str) {
       return (str || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
-                        .replace(/&/g, '&amp;')
-                        .replace(/</g, '&lt;')
-                        .replace(/>/g, '&gt;')
-                        .replace(/"/g, '&quot;')
-                        .replace(/'/g, '&apos;');
+                        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
     }
 
     var safeContent = sanitize(content);
     var safeRefNo = sanitize(refNo) || 'UIT/MLN/      /2026';
     var safeDate = sanitize(date);
 
-    // Build content paragraphs XML
     var contentXml = content.split('\n').map(function(line) {
-      var safeLine = sanitize(line) || ' ';
-      return '<w:p><w:pPr><w:jc w:val="both"/><w:spacing w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">' + safeLine + '</w:t></w:r></w:p>';
+      return '<w:p><w:pPr><w:jc w:val="both"/><w:spacing w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">' + sanitize(line) + '</w:t></w:r></w:p>';
     }).join('');
 
-    // Build full Word XML document
-    var docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-'<w:document xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" mc:Ignorable="w14 wp14">' +
+    // Updated Blue Header + Red Emblem Placeholder
+    var docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
 '<w:body>' +
-'<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="720" w:right="1440" w:bottom="1080" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>' +
-// Institution name
-'<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="003087"/><w:sz w:val="34"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr><w:t>UNIVERSITY INSTITUTE OF TECHNOLOGY</w:t></w:r></w:p>' +
-'<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="003087"/><w:sz w:val="28"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr><w:t>REGIONAL CENTRE, MALAYINKEEZHU</w:t></w:r></w:p>' +
-'<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="80"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="003087"/><w:sz w:val="26"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr><w:t>UNIVERSITY OF KERALA</w:t></w:r></w:p>' +
-// Thick border paragraph
-'<w:p><w:pPr><w:pBdr><w:bottom w:val="thick" w:sz="18" w:space="1" w:color="003087"/></w:pBdr><w:spacing w:after="0"/></w:pPr><w:r><w:t> </w:t></w:r></w:p>' +
-// Principal + Phone using table
-'<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders><w:top w:val="none" w:sz="0"/><w:left w:val="none" w:sz="0"/><w:bottom w:val="none" w:sz="0"/><w:right w:val="none" w:sz="0"/><w:insideH w:val="none" w:sz="0"/><w:insideV w:val="none" w:sz="0"/></w:tblBorders></w:tblPr>' +
-'<w:tr>' +
-'<w:tc><w:tcPr><w:tcW w:w="3000" w:type="pct"/><w:tcBorders><w:top w:val="none" w:sz="0"/><w:left w:val="none" w:sz="0"/><w:bottom w:val="none" w:sz="0"/><w:right w:val="none" w:sz="0"/></w:tcBorders></w:tcPr>' +
-'<w:p><w:pPr><w:spacing w:before="80" w:after="0"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="003087"/><w:sz w:val="20"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr><w:t>CLARAMMA.M.A</w:t></w:r></w:p>' +
-'<w:p><w:pPr><w:spacing w:before="0" w:after="80"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="003087"/><w:sz w:val="20"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr><w:t>PRINCIPAL</w:t></w:r></w:p>' +
-'</w:tc>' +
-'<w:tc><w:tcPr><w:tcW w:w="2000" w:type="pct"/><w:tcBorders><w:top w:val="none" w:sz="0"/><w:left w:val="none" w:sz="0"/><w:bottom w:val="none" w:sz="0"/><w:right w:val="none" w:sz="0"/></w:tcBorders><w:vAlign w:val="center"/></w:tcPr>' +
-'<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="80" w:after="80"/></w:pPr><w:r><w:rPr><w:color w:val="003087"/><w:sz w:val="20"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr><w:t>Phone : 0471-2284009</w:t></w:r></w:p>' +
-'</w:tc>' +
-'</w:tr></w:tbl>' +
-// Thin border
-'<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="003087"/></w:pBdr><w:spacing w:after="160"/></w:pPr><w:r><w:t> </w:t></w:r></w:p>' +
-// Ref + Date table
-'<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders><w:top w:val="none" w:sz="0"/><w:left w:val="none" w:sz="0"/><w:bottom w:val="none" w:sz="0"/><w:right w:val="none" w:sz="0"/><w:insideH w:val="none" w:sz="0"/><w:insideV w:val="none" w:sz="0"/></w:tblBorders></w:tblPr>' +
-'<w:tr>' +
-'<w:tc><w:tcPr><w:tcW w:w="3000" w:type="pct"/><w:tcBorders><w:top w:val="none" w:sz="0"/><w:left w:val="none" w:sz="0"/><w:bottom w:val="none" w:sz="0"/><w:right w:val="none" w:sz="0"/></w:tcBorders></w:tcPr>' +
-'<w:p><w:r><w:rPr><w:sz w:val="22"/><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/></w:rPr><w:t>No. ' + safeRefNo + '</w:t></w:r></w:p>' +
-'</w:tc>' +
-'<w:tc><w:tcPr><w:tcW w:w="2000" w:type="pct"/><w:tcBorders><w:top w:val="none" w:sz="0"/><w:left w:val="none" w:sz="0"/><w:bottom w:val="none" w:sz="0"/><w:right w:val="none" w:sz="0"/></w:tcBorders></w:tcPr>' +
-'<w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:sz w:val="22"/><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/></w:rPr><w:t>Date : ' + safeDate + '</w:t></w:r></w:p>' +
-'</w:tc>' +
-'</w:tr></w:tbl>' +
-// Spacer
-'<w:p><w:pPr><w:spacing w:before="200" w:after="0"/></w:pPr><w:r><w:t> </w:t></w:r></w:p>' +
-// Content
-contentXml +
-'</w:body></w:document>';
+// Red Emblem Area Placeholder
+'<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="100"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FF0000"/><w:sz w:val="20"/></w:rPr><w:t>[ UNIVERSITY OF KERALA EMBLEM ]</w:t></w:r></w:p>' +
+// Blue Header Lines
+'<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="003087"/><w:sz w:val="32"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr><w:t>UNIVERSITY INSTITUTE OF TECHNOLOGY</w:t></w:r></w:p>' +
+'<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="003087"/><w:sz w:val="26"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr><w:t>REGIONAL CENTRE, MALAYINKEEZHU</w:t></w:r></w:p>' +
+'<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="200"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="003087"/><w:sz w:val="24"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/></w:rPr><w:t>UNIVERSITY OF KERALA</w:t></w:r></w:p>' +
+'<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:color="003087"/></w:pBdr></w:pPr><w:r><w:t> </w:t></w:r></w:p>' +
+// Principal/Phone
+'<w:p><w:r><w:rPr><w:color w:val="003087"/><w:sz w:val="20"/></w:rPr><w:t>CLARAMMA.M.A, PRINCIPAL | Phone: 0471-2284009</w:t></w:r></w:p>' +
+'<w:p><w:pPr><w:spacing w:after="400"/></w:pPr><w:r><w:t> </w:t></w:r></w:p>' +
+contentXml + '</w:body></w:document>';
+
+
+
+
 
     // Build the docx zip in browser using JSZip
     var script = document.createElement('script');
@@ -926,7 +898,7 @@ contentXml +
   } catch(err) {
     status.innerHTML = '<span style="color:var(--red);">Error: ' + err.message + '</span>';
     btn.disabled = false;
-    btn.innerHTML = '<i class="ti ti-download"></i>Download as Word (.docx)';
   }
 }
 </script>
+
