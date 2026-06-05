@@ -1,0 +1,45 @@
+COLLEGE ADMIN DASHBOARD — SETUP GUIDE (Version 2)
+==================================================
+
+This version fixes the Email AI feature. Follow these steps carefully.
+
+STEP 1 — GET A FREE ANTHROPIC API KEY
+--------------------------------------
+1. Go to: https://console.anthropic.com
+2. Sign up for a free account
+3. Go to "API Keys" section
+4. Click "Create Key" — copy and save it (starts with sk-ant-...)
+   Free tier gives you enough credits for hundreds of emails per month.
+
+STEP 2 — UPLOAD TO NETLIFY
+----------------------------
+1. Go to: https://app.netlify.com
+2. Sign up free (use Google login)
+3. Click "Add new site" → "Deploy manually"
+4. Drag and drop this ENTIRE folder onto the upload box
+5. Wait for deploy — you get a link like: https://xyz-123.netlify.app
+
+STEP 3 — ADD YOUR API KEY TO NETLIFY
+--------------------------------------
+This is the important step that makes the email work!
+1. In Netlify, go to your site
+2. Click "Site configuration" → "Environment variables"
+3. Click "Add a variable"
+4. Key:   ANTHROPIC_API_KEY
+   Value: (paste your key from Step 1)
+5. Click Save
+6. Go to "Deploys" tab → click "Trigger deploy" → "Deploy site"
+
+STEP 4 — INSTALL ON PHONE & DESKTOP
+--------------------------------------
+Once live on Netlify:
+
+PHONE (Android):
+- Open your Netlify link in Chrome
+- Tap 3-dot menu → "Add to Home screen" ✅
+
+DESKTOP (Windows):
+- Open your Netlify link in Chrome
+- Click the install icon (⊕) in the address bar ✅
+
+Done! The email drafting will now work perfectly.
